@@ -1,0 +1,20 @@
+/* $Header: /hsphere/local/home/tgoesh/cvs/3playa/css/cool.css,v 1.1 2003/11/25 03:57:06 tgoesh Exp $ */
+@import url(./default.css);
+
+body		{
+		background-color:#bbd;
+		color:#112;
+		}
+A:visited,
+A:link		{
+		color:#509;
+		}
+A:hover	{
+		color:#115;
+		}
+A:active	{
+		color:#102;
+		}
+.link_box	{
+		border-left:solid  #112;
+		}

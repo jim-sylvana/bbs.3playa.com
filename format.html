@@ -1,0 +1,52 @@
+<html><head>
+<title>3playa Formatting Rules</title>
+</head><body style="margin:0 15%">
+<h1>3playa Formatting Rules</h1>
+Most of the text options involve surrounding the text you'd like to modify with pairs of symbols. the symbols will disappear, and the enclosed text will be modified. There are a couple of non intuitive rules, particularly with images. Sorry.
+<br /><br /><b>Italics</b><br />
+Enclose text intended to be italicised with a pair of percent signs: <br />
+%%italic%% will give you <i>italic</i>.
+<br /><br /><b>Bold</b><br />
+Enclose text intended to be bold with a pair of pound signs: <br />
+##bold## will give you <b>bold</b>.
+<br /><br /><b>Underline</b><br />
+Enclose text intended to be underlined with a pair of underscores: <br />
+__underline__ will give you <u>underline</u>.
+<br /><br /><b>Strikethrough</b><br />
+Enclose text intended to be struck with a pair of tildes: <br />
+~~strikethrough~~ will give you <s>strikethrough</s>.
+<br /><br /><b>Large</b><br />
+Enclose text intended to be larger with a pair of single quotes. Those are two characters, not one set of of doublequotes. Effects are <i>not</i> cumulative: <br />
+''larger'' will give you <big>larger</big>.
+<br /><br /><b>Small</b><br />
+Enclose text intended to be smaller with a pair of commas. Effects are <i>not</i> cumulative: <br />
+,,smaller,, will give you <small>smaller</small>.
+<br /><br /><b>Quotes</b><br />
+Enclose text intended to be quoted with a pair of double quotes. Quoted text will be indented, and unlike the above options will create linebreaks before and after. <br />
+""quote"" will give you <blockquote><tt>quote</tt></blockquote>
+<br /><b>Preformatted</b><br />
+Tables or ascii art will appear distorted under normal display. If it is important that characters in subsequent rows line up with each other, use a pair of pipes <i>on a line by themselves</i> to delimit the preformatted text.<br />
+||<br />
+pre<br />
+&nbsp;&nbsp;&nbsp;formatted<br />
+||<br />
+will give you
+<pre>pre
+   formatted </pre>
+<br /><br /><b>Links</b><br />
+Enclose the url in double square brackets. The "http://" needs to be included. If you would like to link text, put the text inside the square brackets, separated from the url by a pipe.<br />
+[[http://3playa.cultureshark.net]] will give you <a href="http://3playa.cultureshark.net">http://3playa.cultureshark.net</a>.<br />
+[[3playa | http://3playa.cultureshark.net]] will give you <a href="http://3playa.cultureshark.net">3playa</a>.<br /><br />
+Note: There is legacy code that will automatically display urls of image files, rather than creating a link. To force the link to be displayed, use the second form with the url as the text as well:<br />
+[[http://3playa.cultureshark.net/three.gif | http://3playa.cultureshark.net/three.gif]] will give you
+<a href="http://3playa.cultureshark.net/three.gif">http://3playa.cultureshark.net/three.gif</a>.
+<br /><br /><b>Images</b><br />
+Enclose the url for the image within square brackets with a ":" after the url. The size of the image can be modified by giving a width after the ":", either as an absolute width in pixels, or as a percentage of the width of the page.<br />
+[[http://3playa.cultureshark.net/three.gif :]] will give you <img src="http://3playa.cultureshark.net/three.gif" />.<br />
+[[http://3playa.cultureshark.net/three.gif : 50]] will give you <img src="http://3playa.cultureshark.net/three.gif" width="50" />.<br />
+[[http://3playa.cultureshark.net/three.gif : 10%]] will give you <img src="http://3playa.cultureshark.net/three.gif" width="10%" />.<br /><br />
+Note: It is possible to create links to images by putting an image into the linked text field of a link. When doing this, including spaces around all of the square brackets is critical:<br />
+<small>[[ [[ http://3playa.cultureshark.net/three.gif : ]] | http://3playa.cultureshark.net ]] </small><br />becomes <a href="http://3playa.cultureshark.net/"><img src="http://3playa.cultureshark.net/three.gif"></a>.
+<br /><br /><a href="javascript:history.back(1)">Back</a>
+</body></html>
+

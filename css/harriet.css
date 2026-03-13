@@ -1,0 +1,71 @@
+/* $Header: /hsphere/local/home/tgoesh/cvs/3playa/css/harriet.css,v 1.2 2004/05/19 20:40:34 tgoesh Exp $ */
+@import url(./default.css);
+
+body		{
+		color:#333;
+		}
+A:visited,
+A:link		{
+		color:#900;
+		}
+A:hover	{
+		color:#f00;
+		}
+A:active	{
+		color:#fff;
+		}
+.title		{
+		color:#fff;
+		background-color:#000;
+		}
+.titlebox	{
+		border-bottom:solid 0.3em #f00;
+		padding-bottom: 0.2em
+		}
+
+.thread_box	{
+		background-color:#fff;
+		}
+.thread_list_box	{
+		background-color:#303;
+		}
+.thread_unread	{
+		background-color:#fcf;
+		font-weight:bold;
+		}
+.thread_author {
+		width:100%;
+		background-color:#b99;
+		color:#fff;
+		}
+
+.post_header	{
+		background-color:#dbd;
+		}
+.author		{
+		background-color:#7fd;
+		}
+.date		{
+		background-color:#acd;
+		}
+.auxiliary	{
+		/* background-color:#000;*/
+		color:#f00;
+		}
+.tagline	{
+		background-color:#eaa;
+		}
+
+.form,
+.help		{
+		color:#303;
+		}
+
+
+.link		{
+		background-color:#9ab;
+		}
+.link_box	{
+		background-color:#7fd;
+		border-left:solid  #333;
+		}

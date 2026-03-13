@@ -1,0 +1,26 @@
+/* $Header: /hsphere/local/home/tgoesh/cvs/3playa/css/bob.css,v 1.2 2004/03/02 05:36:26 tgoesh Exp $ */
+@import url(./default.css);
+
+body		{
+		font-family: "Courier New", fixed;
+		background-color:#000;
+		color:#0f0;
+		}
+A:visited,
+A:link		{
+		color:#0f0;
+		/*text-decoration:none;*/
+		}
+A:hover		{
+		color:#000;
+		background-color:#0d0;
+		}
+A:active	{
+		background-color:#080;
+		}
+.form		{
+		font-family: "Courier New", fixed;
+		background-color:#000;
+		color:#0f0;
+		font-size:0.8em;
+		}

@@ -1,0 +1,7 @@
+0) create the directory where you want to keep this.
+1) unpack the tarball. 
+2) create two mysql databases - one for the sessions and one for the actual bbs.
+3) populate the session db using eSessions_table.sql
+4) populate the 3playa db using 3playa_data.sql
+5) edit ./lib/passwds.php to reflect the information for the two databases.
+6) you *should* be good to go.
