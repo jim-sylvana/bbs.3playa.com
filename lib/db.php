@@ -21,10 +21,11 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function do_query($q, $f)
   {
-    if (!($r = mysql_query($q, get_db())))
+    $db = get_db();
+    if (!($r = $db->query($q)))
     {
       echo "query: $q<br />\n";
-      die("$f: ".mysql_error());
+      die("$f: ".$db->error);
     }
     return $r;
   }
@@ -55,7 +56,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_get_next($r)
   {
-    return mysql_fetch_array($r);
+    return $r->fetch_array();
   }
 
 //-----------------------------------------
@@ -64,7 +65,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_email($uid)
   {
     $q = "SELECT email FROM userdata WHERE id=$uid LIMIT 1";
-    $a = mysql_fetch_array(do_query($q, __FUNCTION__));
+    $a = do_query($q, __FUNCTION__)->fetch_array();
     return $a['email'];
   }
 
@@ -84,14 +85,14 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_is_registered($uid)
   {
     $q = "SELECT regemail FROM userdata WHERE id=$uid LIMIT 1";
-    $a = mysql_fetch_array(do_query($q, __FUNCTION__));
+    $a = do_query($q, __FUNCTION__)->fetch_array();
     return ($a['regemail'] != NULL);
   }
 
   function db_get_prefs($uid)
   {
     $q= "SELECT user, email, byline, pagesize, days_viewed, style, optionstyle FROM userdata WHERE id=$uid LIMIT 1";
-    return mysql_fetch_array(do_query($q,__FUNCTION__));
+    return do_query($q,__FUNCTION__)->fetch_array();
   }
 
   function db_set_byline($uid,$byline)
@@ -109,7 +110,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_style($uid)
   {
     $q = "SELECT style FROM userdata WHERE id=$uid LIMIT 1";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     return ($a['style']);
   }
 
@@ -122,7 +123,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_option_style($uid)
   {
     $q = "SELECT optionstyle FROM userdata WHERE id=$uid LIMIT 1";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     return ($a['optionstyle']);
   }
 
@@ -135,7 +136,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_days_viewed($uid)
   {
     $q = "SELECT days_viewed FROM userdata WHERE id=$uid LIMIT 1";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     return ($a['days_viewed']);
   }
 
@@ -154,7 +155,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_pagesize($uid)
   {
     $q = "SELECT pagesize FROM userdata WHERE id=$uid LIMIT 1";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     return ($a['pagesize']);
   }
 
@@ -173,7 +174,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
     $q = "SELECT admin_banned, admin_oldthreads FROM userdata WHERE id=$uid LIMIT 1";
     //echo $q; exit(0);
-    return(mysql_fetch_array(do_query($q,__FUNCTION__)));
+    return(do_query($q,__FUNCTION__)->fetch_array());
   }
   function db_update_admin($uid)
   {
@@ -189,7 +190,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_profile($uid)
   {
     $q= "SELECT user, email, byline, profile, recent FROM userdata WHERE id=$uid LIMIT 1";
-    return mysql_fetch_array(do_query($q,__FUNCTION__));
+    return do_query($q,__FUNCTION__)->fetch_array();
   }
 
   function db_save_profile($uid, $txt)
@@ -210,13 +211,13 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	 " (DATE_SUB(CURDATE(), INTERVAL ".USER_LIFECLOCK." DAY) > recent)) as adoptable ".
 	 "FROM threads, userdata ".
 	 "WHERE uid=userdata.id && threads.id = $thread LIMIT 1";
-    return (mysql_fetch_array(do_query($q, __FUNCTION__)));
+    return (do_query($q, __FUNCTION__)->fetch_array());
   }
 
   function db_thread_exists($name)
   {
      $q = "SELECT name FROM threads WHERE name='$name' LIMIT 1";
-     return (mysql_fetch_array(do_query($q, __FUNCTION__)));
+     return (do_query($q, __FUNCTION__)->fetch_array());
   }
 
   function db_thread_adoptable($thread)
@@ -225,7 +226,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	 " (DATE_SUB(CURDATE(), INTERVAL ".USER_LIFECLOCK." DAY) > recent)) as adoptable ".
 	 "FROM threads, userdata ".
 	 "WHERE uid=userdata.id && threads.id = $thread LIMIT 1";
-    $a = mysql_fetch_array(do_query($q, __FUNCTION__));
+    $a = do_query($q, __FUNCTION__)->fetch_array();
     return ($a['adoptable']);
   }
 
@@ -233,7 +234,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
     $q = "SELECT (DATE_SUB(CURDATE(), INTERVAL ".THREAD_LIFECLOCK." DAY) > lastmod) as deleteable ".
          "FROM threads WHERE id = $thread LIMIT 1";
-    $a = mysql_fetch_array(do_query($q, __FUNCTION__));
+    $a = do_query($q, __FUNCTION__)->fetch_array();
     return ($a['deleteable']);
   }
 
@@ -245,7 +246,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	  "('$name', $uid, '$desc')";
      $r = do_query($q, __FUNCTION__);
      $q = "SELECT id FROM threads WHERE name='$name'";
-     $a = mysql_fetch_array(do_query($q, __FUNCTION__));
+     $a = do_query($q, __FUNCTION__)->fetch_array();
      return ($a['id']);
   }
 
@@ -292,7 +293,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_creator($thread)
   {
     $q = "SELECT uid FROM threads WHERE id=$thread";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     return $a['uid'];
   }
 
@@ -321,7 +322,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
          "FROM threads ".
 	 "WHERE uid = $uid && DATE_SUB(CURDATE(), INTERVAL ".THREAD_LIFECLOCK." DAY) > lastmod ".
 	 "&& archive  IS NULL ";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     return ($a['count']);
   }
 
@@ -344,20 +345,20 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_purge_bans()
   {
     $q = "DELETE LOW_PRIORITY FROM bans WHERE expire IS NOT NULL && expire<NOW()";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    do_query($q,__FUNCTION__);
   }
 
   function db_inc_ban($thread, $post, $reason, $time)
   {
     $q = "SELECT uid FROM posts WHERE thread_id=$thread && post_id=$post LIMIT 1";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__.'1'));
+    $a = do_query($q,__FUNCTION__.'1')->fetch_array();
     $uid = $a['uid'];
     $q = "SELECT level, reason, expire FROM bans where uid=$uid && thread= $thread";
     if ($time >0)
     {
       $t_string = ", expire=DATE_ADD(NOW(), INTERVAL $time HOUR) ";
     }
-    if ($a = mysql_fetch_array(do_query($q,__FUNCTION__.'2')))
+    if ($a = do_query($q,__FUNCTION__.'2')->fetch_array())
     {
       $level = $a['level'] + 1;
       if ($a['expire'] !== NULL)
@@ -381,7 +382,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_unban_by_post($thread, $post)
   {
     $q = "SELECT uid FROM posts WHERE thread_id=$thread && post_id=$post LIMIT 1";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     db_unban_by_uid($thread,$a['uid']);
   }
 
@@ -389,7 +390,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
     $q = "SELECT reason FROM bans WHERE thread=$thread && uid=$uid";
     // returns null if there is no entry...
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     return $a['reason'];
   }
 
@@ -398,7 +399,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
     db_purge_bans();
     $q = "SELECT level FROM bans WHERE thread=$thread && uid=$uid";
     // returns null if there is no entry...
-    if ($a = mysql_fetch_array(do_query($q,__FUNCTION__)))
+    if ($a = do_query($q,__FUNCTION__)->fetch_array())
     {
       return $a['level'];
     }
@@ -423,7 +424,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
          "FROM bans ".
 	 "INNER JOIN threads ON bans.thread=threads.id ".
 	 "WHERE threads.uid=$uid";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
 
     return ($a['count']);
   }
@@ -437,7 +438,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
     $q = "SELECT postcount, lastread ".
          "FROM threads LEFT JOIN subs ON id=thread && (subs.uid=$uid||subs.uid IS NULL) ".
          "WHERE id=$thread LIMIT 1";
-    $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+    $a = do_query($q,__FUNCTION__)->fetch_array();
     return ($a['postcount'] > $a['lastread']);
   }
 
@@ -450,7 +451,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	 "&& archive IS NULL ".
 	 "ORDER BY priority DESC, ctime LIMIT 1";
 	 echo $q;
-    if ($a = mysql_fetch_array(do_query($q,__FUNCTION__)))
+    if ($a = do_query($q,__FUNCTION__)->fetch_array())
     {
       return $a['id'];
     }else{
@@ -479,7 +480,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_last_created()
   {
       $q= "SELECT id FROM threads ORDER BY id DESC LIMIT 1";
-      $a = mysql_fetch_array(do_query($q,__FUNCTION__));
+      $a = do_query($q,__FUNCTION__)->fetch_array();
       return $a['id'];
   }
 
@@ -488,7 +489,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
     $q = "SELECT lastread FROM subs WHERE uid=$uid && thread=$thread LIMIT 1";
     //echo "$q<br>";
     $r = do_query($q, __FUNCTION__);
-    if ($ar = mysql_fetch_array($r))
+    if ($ar = $r->fetch_array())
     {
       return $ar['lastread'];
     }else{
@@ -499,7 +500,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_subs($thread, $uid)
   {
     $q = "SELECT lastread, priority FROM  subs WHERE thread=$thread && uid=$uid";
-    $a = mysql_fetch_array(do_query($q, __FUNCTION__));
+    $a = do_query($q, __FUNCTION__)->fetch_array();
     if (!$a)
     {
       $a['lastread'] = 0;
@@ -547,7 +548,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
       // update thread count in posts list.
       $q = "SELECT COUNT(*) FROM posts WHERE thread_id=$thread";
       $r = do_query($q, __FUNCTION__);
-      $total = mysql_result($r,0);
+      $total = $r->fetch_row()[0];
       $q = "UPDATE LOW_PRIORITY threads SET postcount=$total, lastmod=CURRENT_TIMESTAMP WHERE id=$thread LIMIT 1";
       $r = do_query($q, __FUNCTION__);
       return ($total);
@@ -559,7 +560,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
          "thread_id = $thread && ".
 	 "post_id = $post";
     $r = do_query($q, __FUNCTION__);
-    if ($a = mysql_fetch_array($r))
+    if ($a = $r->fetch_array())
     {
       return $a['uid'];
     }else{
@@ -574,7 +575,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	 "post_id = $post";
     //echo "$q<br>\n";
     $r = do_query($q, __FUNCTION__);
-    if ($a = mysql_fetch_array($r))
+    if ($a = $r->fetch_array())
     {
       return $a['text'];
     }else{
@@ -595,7 +596,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
      $q = "SELECT passwd FROM userdata WHERE id=$uid";
      //echo "$q<br>\n";
-     if($ar = mysql_fetch_array(do_query($q,__FUNCTION__)))
+     if($ar = do_query($q,__FUNCTION__)->fetch_array())
      {
        return $ar['passwd'];
      }
@@ -604,7 +605,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_user($uid)
   {
      $q = "SELECT user FROM userdata WHERE id=$uid";
-     if($ar = mysql_fetch_array(do_query($q,__FUNCTION__)))
+     if($ar = do_query($q,__FUNCTION__)->fetch_array())
      {
        return $ar['user'];
      }
@@ -613,7 +614,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_uid($user)
   {
      $q = "SELECT id FROM userdata WHERE user='$user'";
-     if($ar = mysql_fetch_array(do_query($q,__FUNCTION__)))
+     if($ar = do_query($q,__FUNCTION__)->fetch_array())
      {
        return $ar['id'];
      }
@@ -805,7 +806,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
       $hash = md5($name.microtime(1));
       $q = "INSERT LOW_PRIORITY IGNORE hash SET hash='$hash', uid=$uid, data='$data'";
       do_query($q, __FUNCTION__);
-    } while (mysql_affected_rows(get_db()) < 1);
+    } while (get_db()->affected_rows < 1);
     return $hash;
   }
 
@@ -818,7 +819,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_hash_user($hash)
   {
     $q = "SELECT uid FROM hash WHERE hash='$hash'";
-    if($ar = mysql_fetch_array(do_query($q,__FUNCTION__)))
+    if($ar = do_query($q,__FUNCTION__)->fetch_array())
     {
       return $ar['uid'];
     }
@@ -828,7 +829,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_hash_data($hash)
   {
     $q = "SELECT data FROM hash WHERE hash='$hash'";
-    if($ar = mysql_fetch_array(do_query($q,__FUNCTION__)))
+    if($ar = do_query($q,__FUNCTION__)->fetch_array())
     {
       return $ar['data'];
     }
@@ -854,7 +855,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
     $q = "SELECT pl  FROM plonk WHERE uid=$uid && pl=$pl";
     // returns null if there is no entry...
-    return (mysql_fetch_array(do_query($q,__FUNCTION__)));
+    return (do_query($q,__FUNCTION__)->fetch_array());
   }
 
 //-----------------------------------------

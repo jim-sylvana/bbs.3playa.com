@@ -16,24 +16,6 @@
 
   error_reporting(E_ALL ^ (E_NOTICE | E_WARNING));
 
-  // make sure magic slashes are added.
-  
-  if (get_magic_quotes_gpc() == 0)
-  {
-    function do_magic($element)
-    {
-    if (is_array($element))
-      return array_map("do_magic", $element);
-    else
-      return addslashes($element); 
-    }
-
-    // Add slashes to all incoming GET/POST/COOKIE data. 
-    $_GET    = array_map("do_magic", $_GET);
-    $_POST   = array_map("do_magic", $_POST);
-    $_COOKIE = array_map("do_magic", $_COOKIE);
-  }
-
   /////////////////// configuration data /////////////////////////////
 
   define ("SESSION_TIMEOUT", 45*60); // 45 minutes
@@ -165,7 +147,7 @@
   
   function do_logout($err = '')
   {
-    session_unregister('uid');
+    unset($_SESSION['uid']);
     if ($err != '') $_SESSION['login_message']=$err;
     if(GEThas('logout'))
     {

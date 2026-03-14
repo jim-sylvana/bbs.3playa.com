@@ -34,12 +34,12 @@
 
   function get_uid()
   {
-    return (session_is_registered("uid")?$_SESSION['uid']:NULL);
+    return (isset($_SESSION['uid'])?$_SESSION['uid']:NULL);
   }
 
   function get_css()
   {
-    return ("./css/".(session_is_registered("style")?$_SESSION['style']:'default').".css");
+    return ("./css/".(isset($_SESSION['style'])?$_SESSION['style']:'default').".css");
   }
 
   // for debugging through redirects
@@ -50,10 +50,10 @@
 
   function get_msg()
   {
-    if (session_is_registered("msg"))
+    if (isset($_SESSION['msg']))
     {
       $a = "<hr /> $_SESSION[msg] <hr />";
-      session_unregister('msg');
+      unset($_SESSION['msg']);
     }else{
       $a = '';
     }

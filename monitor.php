@@ -17,7 +17,7 @@ $sess_param['db_pswd'] = $session_passwd;
 $sess_param['errors_path'] = './lib/';
 $sess_param['stop_on_warn']  = FALSE;
 $sess_param['session_start'] = FALSE;       // Don't need to do
-$sess = new DB_eSession(&$sess_param);
+$sess = new DB_eSession($sess_param);
 
 $db = $sess->getDBResource();               // Get DB resource link
 
@@ -31,7 +31,7 @@ function totalRows() {
     $_sql = 'SELECT ' . $sess->getLockName() .  // Specify field instead of *
             '  FROM ' . $sess->getTableName();
 
-    $_result = @mysql_query($_sql, $db);
+    $_result = $db->query($_sql);
 
     if (!$_result) {
         echo 'totalRows() query error<br>';
@@ -40,7 +40,7 @@ function totalRows() {
 
     } else {
 
-        return @mysql_num_rows($_result);
+        return $_result->num_rows;
 
     }
 

@@ -74,14 +74,14 @@ require 'lib/phpHtmlChart.php';
   {
     $q = "SELECT COUNT(*) AS count FROM posts";
     $r = do_query($q, __FUNCTION__);
-    return mysql_result($r,0);
+    return $r->fetch_row()[0];
   }
 
   function  db_get_status_users()
   {
     $q = "SELECT COUNT(*) AS count FROM userdata";
     $r = do_query($q, __FUNCTION__);
-    return mysql_result($r,0);
+    return $r->fetch_row()[0];
   }
 
   function db_init_status_usercount()
@@ -104,27 +104,27 @@ require 'lib/phpHtmlChart.php';
   {
     $q = "SHOW VARIABLES LIKE 'version'";
     $r = do_query($q,__FUNCTION__);
-    return mysql_result($r, 0, 1);
+    return $r->fetch_row()[1];
   }
 
   function db_get_thread_count()
   {
     $q = "SELECT COUNT(*) AS count FROM threads";
     $r = do_query($q, __FUNCTION__);
-    return mysql_result($r,0);
+    return $r->fetch_row()[0];
   }
   function db_get_post_mem()
   {
     $q = "SHOW TABLE STATUS LIKE 'posts'";
     $r = do_query($q, __FUNCTION__);
-    $a = mysql_fetch_array($r);
+    $a = $r->fetch_array();
     return round($a['Data_length']/1024)." KB";
   }
   function db_get_subs_mem()
   {
     $q = "SHOW TABLE STATUS LIKE 'subs'";
     $r = do_query($q, __FUNCTION__);
-    $a = mysql_fetch_array($r);
+    $a = $r->fetch_array();
     return round($a['Data_length']/1024)." KB";
   }
   function db_get_all_mem()
@@ -132,7 +132,7 @@ require 'lib/phpHtmlChart.php';
     $q = "SHOW TABLE STATUS";
     $r = do_query($q, __FUNCTION__);
     $size = 0;
-    while ($a = mysql_fetch_array($r))
+    while ($a = $r->fetch_array())
     {
        $size += $a['Data_length'];
     }

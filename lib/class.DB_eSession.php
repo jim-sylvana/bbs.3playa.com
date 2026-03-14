@@ -384,7 +384,7 @@ class DB_eSession
      * @return obj   New instance of DB_eSession class
      * @access private
      */
-    function DB_eSession(&$_param = array())
+    function __construct($_param = array())
     {
         define('STOP', TRUE);
 
@@ -633,8 +633,7 @@ class DB_eSession
          * needed for use with the encryption/decryption mcrypt routines and
          * generating of a new session ID.
          */
-        mt_srand((double)microtime()*1000000);
-        srand((double)microtime()*1000000);
+        // PHP auto-seeds the RNG since 4.2; explicit seeding not needed.
 
 
         /**
@@ -684,7 +683,7 @@ class DB_eSession
          * Optionally supply a database resource link. This class will NOT
          * attempt to connect to MySQL and use the link instead.
          */
-        if (is_resource($this->_db['db_resource']))
+        if ($this->_db['db_resource'] instanceof mysqli)
             $this->_dbh = $this->_db['db_resource'];
         else
             $this->_dbh = NULL;
@@ -1046,14 +1045,14 @@ class DB_eSession
          * Set whether the magic quotes GPC that effects slashing quotes of
          * GET/POST/COOKIE data is set.
          */
-        $this->_MAGIC_QUOTES_GPC = (bool) get_magic_quotes_gpc();
+        $this->_MAGIC_QUOTES_GPC = FALSE;
 
 
         /**
          * Set whether the magic quotes runtime that effects slashing quotes of
          * external data sources is set.
          */
-        $this->_MAGIC_QUOTES_RUNTIME = (bool) get_magic_quotes_runtime();
+        $this->_MAGIC_QUOTES_RUNTIME = FALSE;
 
 
         $this->_ARG_SEP = ('' == ini_get('arg_separator.output')) ? '&' :
@@ -1264,16 +1263,16 @@ class DB_eSession
                 case TRUE:
 
                     $_err .= "SQL: $_SQL\nErr # " .
-                             @mysql_errno($this->_dbh) . ': '  .
-                             @mysql_error($this->_dbh) . "\n";
+                             $this->_dbh->errno . ': '  .
+                             $this->_dbh->error . "\n";
 
                     break;
 
                 default:
 
                     $_err .= "SQL Err # " .
-                             @mysql_errno($this->_dbh) . ': '  .
-                             @mysql_error($this->_dbh) . "\n";
+                             $this->_dbh->errno . ': '  .
+                             $this->_dbh->error . "\n";
             }
 
         }
@@ -1362,16 +1361,16 @@ class DB_eSession
                 case TRUE:
 
                     $_wrn .= "SQL: $_SQL\nErr # " .
-                             @mysql_errno($this->_dbh) . ': '  .
-                             @mysql_error($this->_dbh) . "\n";
+                             $this->_dbh->errno . ': '  .
+                             $this->_dbh->error . "\n";
 
                     break;
 
                 default:
 
                     $_wrn .= "SQL Err # " .
-                             @mysql_errno($this->_dbh) . ': '  .
-                             @mysql_error($this->_dbh) . "\n";
+                             $this->_dbh->errno . ': '  .
+                             $this->_dbh->error . "\n";
             }
 
         }
@@ -1518,8 +1517,6 @@ class DB_eSession
     function _setNewSessID($_sess_id = NULL)
     {
 
-        global $HTTP_GET_VARS, $HTTP_POST_VARS, $HTTP_COOKIE_VARS;
-
         $_continue = TRUE;
 
         /**
@@ -1581,21 +1578,11 @@ class DB_eSession
         if (isSet($_GET[$this->_sess_name]))
             $_GET[$this->_sess_name] = $_sess_id;
 
-        if (isSet($HTTP_GET_VARS[$this->_sess_name]))
-            $HTTP_GET_VARS[$this->_sess_name] = $_sess_id;
-
         if (isSet($_POST[$this->_sess_name]))
             $_POST[$this->_sess_name] = $_sess_id;
 
-        if (isSet($HTTP_POST_VARS[$this->_sess_name]))
-            $HTTP_POST_VARS[$this->_sess_name] = $_sess_id;
-
         if (isSet($_COOKIE[$this->_sess_name]))
             $_COOKIE[$this->_sess_name]  = $_sess_id;
-
-        // May not actually change until next refresh
-        if (isSet($HTTP_COOKIE_VARS[$this->_sess_name]))
-            $HTTP_COOKIE_VARS[$this->_sess_name] = $_sess_id;
 
         if (isSet($GLOBALS[$this->_sess_name]))
             $GLOBALS[$this->_sess_name] = $_sess_id;
@@ -1688,47 +1675,27 @@ class DB_eSession
         /**
          * When no resource link initially supplied, connect to database.
          */
-       if (!is_resource($this->_dbh)) {
-            if ($this->_db['db_persistent']) {
-                $this->_dbh = @mysql_pconnect($this->_db['db_host'],
-                                              $this->_db['db_user'],
-                                              $this->_db['db_pswd']
-                                             );
-            } else {
-                $this->_dbh = @mysql_connect ($this->_db['db_host'],
-                                              $this->_db['db_user'],
-                                              $this->_db['db_pswd']
-                                             );
-            }
+        if (!($this->_dbh instanceof mysqli)) {
+            $_host = $this->_db['db_persistent']
+                     ? 'p:' . $this->_db['db_host']
+                     : $this->_db['db_host'];
+            $this->_dbh = @new mysqli($_host,
+                                      $this->_db['db_user'],
+                                      $this->_db['db_pswd'],
+                                      $this->_db['db_name']);
         }
 
-        if (!$this->_dbh)
-
+        if ($this->_dbh->connect_error) {
             // Connection to MySQL server failed
             $this->_setErrMsg('CONNECT_FAIL');     // No error code available
-        else {
-            $_db_select = @mysql_select_db($this->_db['db_name'], $this->_dbh);
-
-            if (!$_db_select)
-                // Could not select MySQL database
-                $this->_setErrMsg('SELECTDB_FAIL', 'mysql_select_db',
-                                  $this->_db['db_name']);
+            $this->_handleErrors();
+            return (bool) FALSE;
         }
-
 
         $this->_handleErrors();
 
-
-        if ((!$this->_dbh) ||
-            (!$_db_select)) {
-
-            return (bool) FALSE;
-
-        } else {
-
-            $this->_mysql_ver = @mysql_get_server_info($this->_dbh);
-            return (bool) TRUE;
-        }
+        $this->_mysql_ver = $this->_dbh->server_info;
+        return (bool) TRUE;
     }
 
 
@@ -1743,11 +1710,8 @@ class DB_eSession
     {
 
         if ((!$this->_db['db_persistent']) &&
-            (is_resource($this->_dbh)))
-            if (!@mysql_close($this->_dbh))
-                // Warning: Could not close MySQL database
-                $this->_setWrnMsg('CLOSEDB_FAIL', 'mysql_close',
-                                  $this->_db['db_name']);
+            ($this->_dbh instanceof mysqli))
+            @$this->_dbh->close();
 
         $this->_handleErrors();
 
@@ -1780,7 +1744,7 @@ class DB_eSession
                  '   AND (' . $this->_db['tb_lk_col']  . " = '0')" .
                  '   AND (' . $this->_db['tb_si_col']  . " = '$_sec_ID')";
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
 
@@ -1793,7 +1757,7 @@ class DB_eSession
 
         } else {
 
-            $_row = @mysql_fetch_assoc($_result);
+            $_row = $_result->fetch_assoc();
 
             if (!$_row) {
 
@@ -1908,11 +1872,11 @@ class DB_eSession
                              ", '$_trace'"     .
                             ')';
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
 
-            $_errno = @mysql_errno($this->_dbh);
+            $_errno = $this->_dbh->errno;
 
             if ((1062 == $_errno) ||    // ER_DUP_ENTRY
                 (1022 == $_errno)) {    // ER_DUP_KEY
@@ -1940,7 +1904,7 @@ class DB_eSession
                         '   AND ('. $this->_db['tb_si_col']   .
                                     " = '$_sec_ID')";
 
-                $_result = @mysql_query($_sql, $this->_dbh);
+                $_result = $this->_dbh->query($_sql);
 
                 if (!$_result) {
 
@@ -1987,14 +1951,12 @@ class DB_eSession
     function _sessDBDestroy($_sess_id)
     {
 
-        global $HTTP_GET_VARS, $HTTP_POST_VARS, $HTTP_COOKIE_VARS;
-
 
         $_sql = 'DELETE FROM ' . $this->_db['tb_name'] .
                      ' WHERE ' . $this->_db['tb_id_col']  .
                                  " = '$_sess_id'";
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
             // Destroy failed. Could not delete session data
@@ -2012,20 +1974,11 @@ class DB_eSession
         if (isSet($_GET[$this->_sess_name]))
             unset($_GET[$this->_sess_name]);
 
-        if (isSet($HTTP_GET_VARS[$this->_sess_name]))
-            unset($HTTP_GET_VARS[$this->_sess_name]);
-
         if (isSet($_POST[$this->_sess_name]))
             unset($_POST[$this->_sess_name]);
 
-        if (isSet($HTTP_POST_VARS[$this->_sess_name]))
-            unset($HTTP_POST_VARS[$this->_sess_name]);
-
         if (isSet($_COOKIE[$this->_sess_name]))
             unset($_COOKIE[$this->_sess_name]);
-
-        if (isSet($HTTP_COOKIE_VARS[$this->_sess_name]))
-            unset($HTTP_COOKIE_VARS[$this->_sess_name]);
 
         if (isSet($GLOBALS[$this->_sess_name]))
             unset($GLOBALS[$this->_sess_name]);
@@ -2060,7 +2013,7 @@ class DB_eSession
                                '(' . $this->_db['tb_lk_col'] . " = '1')";
         }
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
             // Delete failed during garbage collection/cleanup
@@ -2173,7 +2126,7 @@ class DB_eSession
 
         }
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
 
@@ -2185,7 +2138,7 @@ class DB_eSession
 
         } else {
 
-            $_row = @mysql_fetch_assoc($_result);
+            $_row = $_result->fetch_assoc();
 
             if (!$_row) {
                 // Warning: No session data found while doing session info query
@@ -2341,7 +2294,7 @@ class DB_eSession
         $_sql .= '  FROM '  . $this->_db['tb_name']     .
                  " ORDER BY $_order_by $_asc_desc LIMIT $_offset,$_row_count";
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
 
@@ -2355,7 +2308,7 @@ class DB_eSession
 
             $_rows = array();
 
-            while ($_row = @mysql_fetch_assoc($_result)) {
+            while ($_row = $_result->fetch_assoc()) {
 
 
                 if ($_pswd_valid) {
@@ -2407,7 +2360,7 @@ class DB_eSession
 
             if (count($_rows) > 0) {
 
-                @mysql_free_result($_result);
+                $_result->free();
                 return $_rows;
 
             } else {
@@ -2573,7 +2526,7 @@ class DB_eSession
                  '   AND (' . $this->_db['tb_to_col']  . " > '$_time')" .
                  '   AND (' . $this->_db['tb_lk_col']  . " = '0')";
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
 
@@ -2585,7 +2538,7 @@ class DB_eSession
 
         } else {
 
-            return @mysql_num_rows($_result);
+            return $_result->num_rows;
 
         }
     }
@@ -2609,7 +2562,7 @@ class DB_eSession
                  '    OR (' . $this->_db['tb_to_col']  . " < '$_time')" .
                  '    OR (' . $this->_db['tb_lk_col']  . " = '1')";
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
 
@@ -2621,7 +2574,7 @@ class DB_eSession
 
         } else {
 
-            return @mysql_num_rows($_result);
+            return $_result->num_rows;
 
         }
     }
@@ -2664,7 +2617,7 @@ class DB_eSession
                             " = '$_sess_id'";
 
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
             // Lock/unlock failed. Could not change session data
@@ -2714,7 +2667,7 @@ class DB_eSession
                   ' SET ' . $this->_db['tb_lk_col']   .
                             "='$_lock_mode'";
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
             // Lock/unlock failed. Could not change all the session data
@@ -2753,7 +2706,7 @@ class DB_eSession
                      ' WHERE ' . $this->_db['tb_id_col']  .
                                  " = '$_sess_id'";
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
             // Delete request failed. Could not delete session data
@@ -2789,7 +2742,7 @@ class DB_eSession
 
         $_sql = 'DELETE FROM ' . $this->_db['tb_name'];
 
-        $_result = @mysql_query($_sql, $this->_dbh);
+        $_result = $this->_dbh->query($_sql);
 
         if (!$_result) {
             // Delete all request failed. Could not delete all session data
