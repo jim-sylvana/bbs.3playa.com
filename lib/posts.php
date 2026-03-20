@@ -105,7 +105,7 @@
     return $r;
   }
 
-  function next_unread($u,$p)
+  function next_unread($u)
   {
     $r= db_next_unread($u,$_SESSION['priority']);
     return $r;

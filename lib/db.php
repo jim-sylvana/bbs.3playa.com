@@ -207,10 +207,10 @@ db_init_get_userposts time, text, thread, thread_id, post_id
     $q = "SELECT name, userdata.user AS creator, postcount, uid, email, ".
          "threads.id as id, description, archive, ".
 	 "(DATE_SUB(CURDATE(), INTERVAL ".THREAD_LIFECLOCK." DAY) > lastmod) as deleteable, ".
-	 "((DATE_SUB(CURDATE(), INTERVAL ".THREAD_ORPHANAGE." DAY) > lastmod && archive IS NULL) || ".
+	 "((DATE_SUB(CURDATE(), INTERVAL ".THREAD_ORPHANAGE." DAY) > lastmod AND archive IS NULL) OR ".
 	 " (DATE_SUB(CURDATE(), INTERVAL ".USER_LIFECLOCK." DAY) > recent)) as adoptable ".
 	 "FROM threads, userdata ".
-	 "WHERE uid=userdata.id && threads.id = $thread LIMIT 1";
+	 "WHERE uid=userdata.id AND threads.id = $thread LIMIT 1";
     return (do_query($q, __FUNCTION__)->fetch_array());
   }
 
@@ -222,10 +222,10 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_thread_adoptable($thread)
   {
-    $q = " SELECT ((DATE_SUB(CURDATE(), INTERVAL ".THREAD_ORPHANAGE." DAY) > lastmod && archive IS NULL) || ".
+    $q = " SELECT ((DATE_SUB(CURDATE(), INTERVAL ".THREAD_ORPHANAGE." DAY) > lastmod AND archive IS NULL) OR ".
 	 " (DATE_SUB(CURDATE(), INTERVAL ".USER_LIFECLOCK." DAY) > recent)) as adoptable ".
 	 "FROM threads, userdata ".
-	 "WHERE uid=userdata.id && threads.id = $thread LIMIT 1";
+	 "WHERE uid=userdata.id AND threads.id = $thread LIMIT 1";
     $a = do_query($q, __FUNCTION__)->fetch_array();
     return ($a['adoptable']);
   }
@@ -277,13 +277,13 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
     $q = "SELECT id, name, lastmod, postcount, lastread, priority, description ".
 	 "FROM threads LEFT JOIN subs ON id=thread ".
-	 "&& (subs.uid=$uid||subs.uid IS NULL) ".
+	 " AND (subs.uid=$uid OR subs.uid IS NULL) ".
 	 "WHERE archive IS NULL ";
     if ($priority > 0)
     {
-      $q .= "&& (priority >= $priority || ($priority <=2 && priority IS NULL)) ";
+      $q .= " AND (priority >= $priority OR ($priority <=2 AND priority IS NULL)) ";
       if ($days > 0)
-        $q .= "&& (lastmod > (CURDATE() - INTERVAL $days DAY) || priority = 3) ";
+        $q .= "AND (lastmod > (CURDATE() - INTERVAL $days DAY) OR priority = 3) ";
     }
     $q .= "ORDER BY lastmod DESC";
     return do_query($q, __FUNCTION__);
@@ -320,8 +320,8 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
     $q = "SELECT count(*) as count ".
          "FROM threads ".
-	 "WHERE uid = $uid && DATE_SUB(CURDATE(), INTERVAL ".THREAD_LIFECLOCK." DAY) > lastmod ".
-	 "&& archive  IS NULL ";
+	 "WHERE uid = $uid AND DATE_SUB(CURDATE(), INTERVAL ".THREAD_LIFECLOCK." DAY) > lastmod ".
+	 " AND archive  IS NULL ";
     $a = do_query($q,__FUNCTION__)->fetch_array();
     return ($a['count']);
   }
@@ -344,16 +344,16 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_purge_bans()
   {
-    $q = "DELETE LOW_PRIORITY FROM bans WHERE expire IS NOT NULL && expire<NOW()";
+    $q = "DELETE LOW_PRIORITY FROM bans WHERE expire IS NOT NULL AND expire<NOW()";
     do_query($q,__FUNCTION__);
   }
 
   function db_inc_ban($thread, $post, $reason, $time)
   {
-    $q = "SELECT uid FROM posts WHERE thread_id=$thread && post_id=$post LIMIT 1";
+    $q = "SELECT uid FROM posts WHERE thread_id=$thread AND post_id=$post LIMIT 1";
     $a = do_query($q,__FUNCTION__.'1')->fetch_array();
     $uid = $a['uid'];
-    $q = "SELECT level, reason, expire FROM bans where uid=$uid && thread= $thread";
+    $q = "SELECT level, reason, expire FROM bans where uid=$uid AND thread= $thread";
     if ($time >0)
     {
       $t_string = ", expire=DATE_ADD(NOW(), INTERVAL $time HOUR) ";
@@ -375,20 +375,20 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_unban_by_uid($thread, $uid)
   {
-    $q = "DELETE LOW_PRIORITY FROM bans WHERE uid=$uid && thread=$thread";
+    $q = "DELETE LOW_PRIORITY FROM bans WHERE uid=$uid AND thread=$thread";
     do_query($q,__FUNCTION__);
   }
 
   function db_unban_by_post($thread, $post)
   {
-    $q = "SELECT uid FROM posts WHERE thread_id=$thread && post_id=$post LIMIT 1";
+    $q = "SELECT uid FROM posts WHERE thread_id=$thread AND post_id=$post LIMIT 1";
     $a = do_query($q,__FUNCTION__)->fetch_array();
     db_unban_by_uid($thread,$a['uid']);
   }
 
   function db_get_ban_reason($uid,$thread)
   {
-    $q = "SELECT reason FROM bans WHERE thread=$thread && uid=$uid";
+    $q = "SELECT reason FROM bans WHERE thread=$thread AND uid=$uid";
     // returns null if there is no entry...
     $a = do_query($q,__FUNCTION__)->fetch_array();
     return $a['reason'];
@@ -397,7 +397,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_banned($uid,$thread)
   {
     db_purge_bans();
-    $q = "SELECT level FROM bans WHERE thread=$thread && uid=$uid";
+    $q = "SELECT level FROM bans WHERE thread=$thread AND uid=$uid";
     // returns null if there is no entry...
     if ($a = do_query($q,__FUNCTION__)->fetch_array())
     {
@@ -436,7 +436,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_has_unread($thread, $uid)
   {
     $q = "SELECT postcount, lastread ".
-         "FROM threads LEFT JOIN subs ON id=thread && (subs.uid=$uid||subs.uid IS NULL) ".
+         "FROM threads LEFT JOIN subs ON id=thread AND (subs.uid=$uid OR subs.uid IS NULL) ".
          "WHERE id=$thread LIMIT 1";
     $a = do_query($q,__FUNCTION__)->fetch_array();
     return ($a['postcount'] > $a['lastread']);
@@ -445,10 +445,10 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_next_unread($uid, $p = 2)
   {
     $q = "SELECT id, priority, IF(subs.uid IS NULL, 1, lastread+1) AS nextindex FROM threads ".
-         "LEFT JOIN subs ON id=thread && (subs.uid=$uid||subs.uid IS NULL) ".
-	 "INNER JOIN posts ON thread_id=id && post_id=IF(subs.uid IS NULL, 1, lastread+1) ".
-         "WHERE (subs.uid IS NULL && $p <= 2) ||(subs.priority>=$p && lastread < postcount) ".
-	 "&& archive IS NULL ".
+         "LEFT JOIN subs ON id=thread AND (subs.uid=$uid OR subs.uid IS NULL) ".
+	 "INNER JOIN posts ON thread_id=id AND post_id=IF(subs.uid IS NULL, 1, lastread+1) ".
+         "WHERE (subs.uid IS NULL AND $p <= 2) OR(subs.priority>=$p AND lastread < postcount) ".
+	 " AND archive IS NULL ".
 	 "ORDER BY priority DESC, ctime LIMIT 1";
 	 echo $q;
     if ($a = do_query($q,__FUNCTION__)->fetch_array())
@@ -471,7 +471,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
     // and set the lastread to that post.
     $q = "UPDATE LOW_PRIORITY subs, catchup ".
          "SET subs.lastread=catchup.catchup ".
-	 "WHERE subs.uid=$uid && subs.thread=catchup.thread && ".
+	 "WHERE subs.uid=$uid AND subs.thread=catchup.thread AND ".
 	 "catchup.catchup> subs.lastread";
     //echo $q; exit(0);
     do_query($q,__FUNCTION__.'3');
@@ -486,7 +486,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_get_lastread($thread, $uid)
   {
-    $q = "SELECT lastread FROM subs WHERE uid=$uid && thread=$thread LIMIT 1";
+    $q = "SELECT lastread FROM subs WHERE uid=$uid AND thread=$thread LIMIT 1";
     //echo "$q<br>";
     $r = do_query($q, __FUNCTION__);
     if ($ar = $r->fetch_array())
@@ -499,7 +499,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_get_subs($thread, $uid)
   {
-    $q = "SELECT lastread, priority FROM  subs WHERE thread=$thread && uid=$uid";
+    $q = "SELECT lastread, priority FROM  subs WHERE thread=$thread AND uid=$uid";
     $a = do_query($q, __FUNCTION__)->fetch_array();
     if (!$a)
     {
@@ -525,14 +525,14 @@ db_init_get_userposts time, text, thread, thread_id, post_id
     {
       db_purge_bans();
       $ban = ", bans.level AS banned";
-      $banjoin = "LEFT JOIN bans ON (thread=thread_id && posts.uid=bans.uid) ";
+      $banjoin = "LEFT JOIN bans ON (thread=thread_id AND posts.uid=bans.uid) ";
     }
     $q = "SELECT userdata.user AS user, userdata.id as uid, DATE_FORMAT(time, '%b %d %Y, %l:%i%p') AS time, ".
        "text, post_id, email, byline $ban ".
        "FROM (posts, userdata) $banjoin WHERE ".
        "userdata.id=posts.uid ".
-       "&& thread_id = $thread ".
-       "&& post_id >= $start ".
+       "AND thread_id = $thread ".
+       "AND post_id >= $start ".
        "ORDER BY post_id ASC LIMIT  $count";
     return (do_query($q, __FUNCTION__));
   }
@@ -543,7 +543,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
       $q = "INSERT LOW_PRIORITY INTO posts ".
            "(thread_id, uid, text, ctime) ".
 	    "VALUES ".
-	    "($thread, $uid, '$text', NULL)";
+	    "($thread, $uid, '$text', now())";
       do_query($q, __FUNCTION__);
       // update thread count in posts list.
       $q = "SELECT COUNT(*) FROM posts WHERE thread_id=$thread";
@@ -557,7 +557,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_post_author($thread, $post)
   {
     $q = "SELECT uid FROM posts WHERE ".
-         "thread_id = $thread && ".
+         "thread_id = $thread AND ".
 	 "post_id = $post";
     $r = do_query($q, __FUNCTION__);
     if ($a = $r->fetch_array())
@@ -571,7 +571,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_get_post_text($thread, $post)
   {
     $q = "SELECT text FROM posts WHERE ".
-         "thread_id = $thread && ".
+         "thread_id = $thread AND ".
 	 "post_id = $post";
     //echo "$q<br>\n";
     $r = do_query($q, __FUNCTION__);
@@ -585,7 +585,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_set_post_text($thread, $post, $text)
   {
-    $q = "UPDATE LOW_PRIORITY posts SET text='$text' WHERE thread_id=$thread && post_id=$post";
+    $q = "UPDATE LOW_PRIORITY posts SET text='$text' WHERE thread_id=$thread AND post_id=$post";
     do_query($q, __FUNCTION__);
   }
 
@@ -676,12 +676,12 @@ db_init_get_userposts time, text, thread, thread_id, post_id
       {
         case 'A':
           // $res[] = 'Author: '.$s;
-	  if ($a_clause != '') { $a_clause .= " || "; }
+	  if ($a_clause != '') { $a_clause .= " OR "; }
 	  $a_clause .= "(user $s)";
 	  break;
         case 'T':
           // $res[] = 'Thread: '.$s;
-	  if ($t_clause != '') { $t_clause .= " || "; }
+	  if ($t_clause != '') { $t_clause .= " OR "; }
 	  $t_clause .= "(threads.name $s)";
 	  break;
         case 'D':
@@ -706,7 +706,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	        $d_clause = "DATE_FORMAT(ctime,'%Y%m%d') >= '".date("Ymd", strtotime($m[1]))."'";
 		if ($m[2] != '')
 		{
-		  $d_clause .= " && ";
+		  $d_clause .= "  ";
 		}
 	      }
 	      if ($m[2] != '')
@@ -721,7 +721,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
         case 'X':
         case '-':
           //$res[] = 'Ignore: '.$s;
-	  $s_clause .= " && "; 
+	  $s_clause .= " AND ";
           $s_clause .= "(text NOT $s) ";
 	  break;
         case 'L':
@@ -730,30 +730,30 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	  break;
         default:
           //$res[] = 'Search: '.$t.$s;
-	  $s_clause .= " && "; 
+	  $s_clause .= " AND ";
           $s_clause .= "(text $s) ";
       }
     } 
 
     if ($a_clause != '')
     {
-      $s_clause .= "&& ($a_clause)";
+      $s_clause .= " AND ($a_clause)";
     }
 
     if ($t_clause != '')
     {
-      $s_clause .= "&& ($t_clause)";
+      $s_clause .= " AND ($t_clause)";
     }
     
     if ($d_clause != '')
     {
-      $s_clause = "&& ($d_clause) $s_clause";
+      $s_clause = "  ($d_clause) $s_clause";
     }
 
     $q = "SELECT thread_id, post_id, threads.name AS threadname, userdata.user AS user, ctime, ".
          "DATE_FORMAT(time, '%b %d %Y, %l:%i%p') AS time, text ".
          "FROM posts, userdata, threads ".
-	 "WHERE userdata.id=posts.uid && thread_id=threads.id  $s_clause ".
+	 "WHERE userdata.id=posts.uid AND thread_id=threads.id  $s_clause ".
          "ORDER BY ctime DESC";
 
     // echo $q; // exit(0);
@@ -786,7 +786,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	 "JOIN threads ".
 	 "WHERE ".
 	 "threads.id=posts.thread_id ".
-	 "&& posts.uid = $uid ".
+	 "AND posts.uid = $uid ".
 	 "ORDER BY posts.time ASC";
     return (do_query($q, __FUNCTION__));
   }
@@ -799,7 +799,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
     $name = db_get_user($uid);
     // remove potential duplicates first.
-    $q = "DElETE FROM hash WHERE uid='$uid' && data='$data'";
+    $q = "DElETE FROM hash WHERE uid='$uid' AND data='$data'";
     do_query($q, __FUNCTION__);
     do
     {
@@ -847,13 +847,13 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_unplonk($uid, $pl)
   {
-    $q = "DELETE LOW_PRIORITY FROM plonk WHERE uid=$uid && pl=$pl";
+    $q = "DELETE LOW_PRIORITY FROM plonk WHERE uid=$uid AND pl=$pl";
     do_query($q, __FUNCTION__);
   }
 
   function db_plonked($uid, $pl)
   {
-    $q = "SELECT pl  FROM plonk WHERE uid=$uid && pl=$pl";
+    $q = "SELECT pl  FROM plonk WHERE uid=$uid AND pl=$pl";
     // returns null if there is no entry...
     return (do_query($q,__FUNCTION__)->fetch_array());
   }
@@ -869,7 +869,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   
   function db_unbookmark($uid,$t,$p)
   {
-    $q= "DELETE LOW_PRIORITY FROM bookmarks WHERE uid=$uid && thread=$t && post=$p";
+    $q= "DELETE LOW_PRIORITY FROM bookmarks WHERE uid=$uid AND thread=$t AND post=$p";
     do_query($q, __FUNCTION__);
   }
   
@@ -879,8 +879,8 @@ db_init_get_userposts time, text, thread, thread_id, post_id
          "DATE_FORMAT(posts.time, '%b %d %Y, %l:%i%p') AS time, ".
 	 "bookmarks.thread AS thread, bookmarks.post AS post ".
          "FROM bookmarks, threads, posts, userdata ".
-	 "WHERE bookmarks.uid=$uid && thread=threads.id && ".
-	 "posts.thread_id=thread && posts.post_id=post && ".
+	 "WHERE bookmarks.uid=$uid AND thread=threads.id AND ".
+	 "posts.thread_id=thread AND posts.post_id=post AND ".
 	 "userdata.id = posts.uid";
     return do_query($q, __FUNCTION__);
   }

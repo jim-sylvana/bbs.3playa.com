@@ -423,9 +423,9 @@ class DB_eSession
                                      $_param['default_lang']  : 'en';
 
 
-        $this->_CURRENT_LANG = isSet($_param['current_lang']) ?
+        $this->_CURRENT_LANG = (isSet($_param['current_lang']) ?
                                      $_param['current_lang']  :
-                                     isSet($_SERVER['HTTP_ACCEPT_LANGUAGE']) ?
+                                     isSet($_SERVER['HTTP_ACCEPT_LANGUAGE'])) ?
                         substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2) : 'en';
 
 
@@ -1458,7 +1458,10 @@ class DB_eSession
                 // Add 'session.' if not included in $_config_option
                 if (0 !== strpos(strtolower($_config_option), 'session.'))
                     $_config_option = 'session.' . $_config_option;
-
+                // https://stackoverflow.com/questions/55785829/unable-to-set-session-save-handler-in-my-code
+                // PHP 7.2 dropped the ability to change the session save handler to "user" using ini_set().
+                if (0 !== strpos(strtolower($_config_option), 'save_handler'))
+                    return true;
             }
 
             return ini_set($_config_option, $_value);
@@ -1870,7 +1873,14 @@ class DB_eSession
                              ", '$_enc_iv'"    .
                              ", '$_sec_ID'"    .
                              ", '$_trace'"     .
-                            ')';
+                            ')'                .
+                ' ON DUPLICATE KEY UPDATE '     .
+                            $this->_db['tb_ex_col']   .
+                            "='$_expiry'"             .
+                            ', ' . $this->_db['tb_vl_col']   .
+                            "='$_sess_data'"          .
+                            ', ' . $this->_db['tb_iv_col']   .
+                            "='$_enc_iv'";
 
         $_result = $this->_dbh->query($_sql);
 
@@ -2932,7 +2942,7 @@ class DB_eSession
             // $_tmp_hold used to get around a possible PHP bug in versions
             // earlier than 4.3.0. The variable passed in function might change.
             $_tmp_hold  = $_mvalue;
-            $_decoded  .= str_rot13($_tmp_hold{0});
+            $_decoded  .= str_rot13($_tmp_hold[0]);
 
             $_ivalue = $_array[substr($_mvalue, 1, 2)];
             $_ivalue = $_ivalue - (ceil($_count * $_IV / 3) + $_IV);

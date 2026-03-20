@@ -50,7 +50,7 @@
       handle_delete_thread();
     break;
     default: // display page
-      show_admin();
+      show_admin("");
     break;
   }
 
