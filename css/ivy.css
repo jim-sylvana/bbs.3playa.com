@@ -1,0 +1,21 @@
+/* $Header: /hsphere/local/home/tgoesh/cvs/3playa/css/ivy.css,v 1.1 2004/05/05 22:14:55 tgoesh Exp $ */
+@import url(./default.css);
+
+body		{
+		font-size: 14pt;
+		}
+.auxiliary	{
+		font-size: 12pt;
+		}
+.help		{
+		font-size: 12pt;
+		}
+.tagline	{
+		font-size: 12pt;
+		}
+.thread_info	{
+		font-size: 12pt;
+		}
+.thread_author	{
+		font-size: 12pt;
+		}

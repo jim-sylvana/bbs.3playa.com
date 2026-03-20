@@ -1,0 +1,46 @@
+#!/usr/bin/perl
+
+$verfile = "./lib/version";
+if ($ARGV[0] eq '-C' || $ARGV[0] eq '-clean')
+{
+  open (VERFILE, "> $verfile") || die "could not open version file";
+  print VERFILE "0.0.0";
+  exit (0);
+}
+open (VERFILE, "< $verfile") || die "could not find version file";
+$version = <VERFILE>;
+close VERFILE;
+open (VERFILE, "> $verfile") || die "could not open version file";
+die "bad format" unless ($version =~ /(\d+)\.(\d+)\.(\d+)/);
+$maj = $1;
+$min = $2;
+$inc = $3;
+#print "previous version was $maj.$min.$inc\n";
+if ($ARGV[0] eq '-M' || $ARGV[0] eq '-major')
+{
+#print "major release\n";
+++$maj;
+$min = 0;
+$inc = 0;
+}elsif ($ARGV[0] eq '-m' || $ARGV[0] eq '-minor')
+{
+#print "minor release\n";
+++$min;
+$inc = 0;
+} elsif ($ARGV[0] eq '-i' || $ARGV[0] eq '-incremental')
+{
+#print "incremental release\n";
+++$inc;
+}else{
+print "Current release: Rel_".$maj."_".$min."_".$inc."\n";
+print "Use -M for major release, -m for minor release, or -i for incremental releases\n";
+print VERFILE "$maj.$min.$inc";
+exit(0);
+}
+#print "new version is $maj.$min.$inc\n";
+print VERFILE "$maj.$min.$inc";
+$null = `cvs commit -m "new version" $verfile`;
+$label = "Rel_".$maj."_".$min."_".$inc;
+$cmd = "cvs rtag $label 3playa";
+$null = `$cmd`;
+print "New version: $label\n";

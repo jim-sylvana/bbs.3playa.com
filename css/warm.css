@@ -1,0 +1,31 @@
+/* $Header: /hsphere/local/home/tgoesh/cvs/3playa/css/warm.css,v 1.6 2004/04/20 23:15:40 tgoesh Exp $ */
+@import url(./default.css);
+
+body		{
+		font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+		background-color:#fb6;
+		color:#211;
+		}
+A:visited,
+A:link		{
+		color:#700;
+		}
+A:hover	{
+		color:#511;
+		}
+A:active	{
+		color:#210;
+		}
+.titlebox	{
+		border-color: #211;
+		}
+.thread_infobox	{
+		border-color: #211;
+		}
+.link_box	{
+		border-color: #211;
+		}
+.form		{
+		font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+		font-size:0.8em;
+		}

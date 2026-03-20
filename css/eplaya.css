@@ -1,0 +1,40 @@
+/* $Header: /hsphere/local/home/tgoesh/cvs/3playa/css/eplaya.css,v 1.3 2003/11/30 23:47:31 tgoesh Exp $ */
+body			{
+ 						background-color:#d5ceb1; 
+ 						margin:0 1%;
+						font-size:small;
+ 			 			font-family: verdana, arial, helvetica, sans-serif }
+ A:link, A:active, A:visited
+ 					{
+ 						color:#d75601}
+ A:hover { 
+						text-decoration: underline; 
+						color : #670404; 
+				}
+/* page styles */
+.title			{font-size:1.2em; font-weight:bold}
+.titlebox		{border: solid; padding-bottom:0.5em}
+
+/* thread styles */
+.thread_read		{font-size:14px; font-weight:bold}
+.thread_unread		{font-size:14px; font-weight:bold}
+.thread_list_box	{margin-top:1em}
+.thread_box		{background-color:white; display:block; border:solid thin; padding:0.7em}
+
+/* thread info styles */
+.thread_author 		{font-size:smaller}
+.thread_infobox		{border-bottom: solid thin gray}
+
+/* post styles */
+.author			{font-weight: bold}
+.date			{font-style: italic}
+.tagline		{font-weight: bold; font-size:smaller;}
+.auxiliary		{font-size:smaller}
+.post			{font-size:smaller}
+.post_header		{border:solid thin gray}
+.post_body		{border:solid thin gray; background-color:white; width:100%}
+
+/* misc */
+.link			{font-weight: bold}
+.link_box		{padding:0.5em 0; margin:2em 0}
+.error			{font-weight:bold; color:red}

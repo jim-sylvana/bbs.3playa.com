@@ -1,0 +1,65 @@
+<!-- $Header: /hsphere/local/home/tgoesh/cvs/3playa/templates/posts_opt.tpl,v 1.6 2004/08/14 15:33:00 tgoesh Exp $ -->
+<SCRIPT LANGUAGE="JavaScript"> 
+<!-- Begin
+function m(n,d,e)
+{
+  var a="mailto:"+n+"@"+d+"."+e;
+  document.location=a;
+}
+
+function toggleon(id)
+{
+  //alert(id);
+  var obj = document.getElementById(id); 
+  obj.style.display = "inline";
+  obj = document.getElementById(id+"a"); 
+  obj.style.display = "none";
+}
+
+function toggleoff(id)
+{
+  //alert(id);
+  var obj = document.getElementById(id); 
+  obj.style.display = "none";
+  obj = document.getElementById(id+"a"); 
+  obj.style.display = "inline";
+}
+
+// End -->
+</SCRIPT>
+
+<? while ($p = loop_posts()) { // $p has ?>
+
+<div class="post_header" width="100%">
+<a class="author" href="#" onMouseOver="javascript:toggleon('<?=$p['post_id']?>')" id="<?=$p['post_id'].'a'?>"><?=$p['user']?></a>
+<span class="auxiliary" style="display:none" id="<?=$p['post_id']?>" onMouseOut="javascript:toggleoff('<?=$p['post_id']?>')">
+<a href="javascript:m(<?=$p['email']?>)" title="Send mail">mail</a>
+<a href=".?view_thread=<?=$t['id']?>&start=<?=$p['post_id']?>" title="Link to this post">link</a>
+<a href="?bookmark&thread=<?=$t['id']?>&post=<?=$p['post_id']?>" title="Bookmark">bookmark</a>
+<?   if ($p['is_author']) { ?>
+<a href="?edit_post=<?=$p['post_id']?>&thread=<?=$t['id']?>" title="Edit this post">edit</a>
+<?   }else if ($t['is_creator']) { ?>
+<?     if ($p['banned']) { ?>
+<a href="?unban&post=<?=$p['post_id']?>&thread=<?=$t['id']?>" title="Unblock">unblock</a>
+<?     }else{ ?>
+<a href="?ban&post=<?=$p['post_id']?>&thread=<?=$t['id']?>" title="Block">block</a>
+<?     } ?>
+<?   } ?>
+<? if (!$p['plonked']) { ?>
+<?     if (!$p['is_author']){ ?>
+<a href="?plonk&post=<?=$p['post_id']?>&thread=<?=$t['id']?>" title="Plonk <?=$p['user']?>">plonk</a>
+<?     } ?>
+<? } ?>
+</span>
+- <span class="date"><?=$p['time']?></span>
+<? if ($p['plonked']) { ?>
+<br /><a class="auxiliary" href="?unplonk&post=<?=$p['post_id']?>&thread=<?=$t['id']?>" title="Unplonk <?=$p['user']?>">(plonked)</a></div><br />
+<?   }else{ ?>
+<div class="tagline"><?=$p['byline']?></div></div>
+<div class="post_body post">
+<!-- BEGIN POST -->
+<?=$p['text']?>
+<!-- END POST -->
+</div>
+<?   } ?>
+<? } ?>

@@ -1,0 +1,29 @@
+/* $Header: /hsphere/local/home/tgoesh/cvs/3playa/css/playa.css,v 1.1 2004/06/29 16:36:18 tgoesh Exp $ */
+@import url(./default.css);
+
+body		{
+		background-image: url(../playa.gif);
+		color:#fff;
+		}
+A:visited,
+A:link		{
+		color:#aff;
+		}
+A:hover	{
+		color:#88f;
+		}
+A:active	{
+		color:#aff;
+		}
+.titlebox	{
+		border-color: #fff;
+		}
+.thread_infobox	{
+		border-color: #fff;
+		}
+.link_box	{
+		border-color: #fff;
+		}
+.form		{
+		font-size:0.8em;
+		}

@@ -1,0 +1,10 @@
+/* $Header: /hsphere/local/home/tgoesh/cvs/3playa/css/sanserif.css,v 1.3 2003/11/26 02:46:18 tgoesh Exp $ */
+@import url(./default.css);
+
+body		{
+		font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+		}
+.form		{
+		font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+		font-size:0.8em;
+		}
