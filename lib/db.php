@@ -241,7 +241,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   function db_create_thread($uid,$name,$desc)
   {
      $q = "INSERT LOW_PRIORITY INTO threads ".
-          "(name, uid, description) ".
+          "(name, uid, db_text_encode(description)) ".
 	  "VALUES ".
 	  "('$name', $uid, '$desc')";
      $r = do_query($q, __FUNCTION__);
@@ -543,7 +543,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
       $q = "INSERT LOW_PRIORITY INTO posts ".
            "(thread_id, uid, text, ctime) ".
 	    "VALUES ".
-	    "($thread, $uid, '$text', now())";
+	    "($thread, $uid, '" . db_text_encode($text) . "', now())";
       do_query($q, __FUNCTION__);
       // update thread count in posts list.
       $q = "SELECT COUNT(*) FROM posts WHERE thread_id=$thread";
@@ -632,7 +632,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
      $q = "INSERT LOW_PRIORITY INTO userdata ".
           "(user, email, passwd) ".
 	  "VALUES ".
-	  "('$u', '$e', '$p')";
+	  "('$u', '$e', '" . db_text_encode($p) . "')";
      do_query($q, __FUNCTION__);
   }
   
@@ -799,12 +799,12 @@ db_init_get_userposts time, text, thread, thread_id, post_id
   {
     $name = db_get_user($uid);
     // remove potential duplicates first.
-    $q = "DElETE FROM hash WHERE uid='$uid' AND data='$data'";
+    $q = "DElETE FROM hash WHERE uid='$uid' AND data='" . db_text_encode($data) . "'";
     do_query($q, __FUNCTION__);
     do
     {
       $hash = md5($name.microtime(1));
-      $q = "INSERT LOW_PRIORITY IGNORE hash SET hash='$hash', uid=$uid, data='$data'";
+      $q = "INSERT LOW_PRIORITY IGNORE hash SET hash='$hash', uid=$uid, data='" . db_text_encode($data) . "'";
       do_query($q, __FUNCTION__);
     } while (get_db()->affected_rows < 1);
     return $hash;
@@ -883,6 +883,11 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 	 "posts.thread_id=thread AND posts.post_id=post AND ".
 	 "userdata.id = posts.uid";
     return do_query($q, __FUNCTION__);
+  }
+
+  function db_text_encode($text)
+  {
+    return str_replace("'", "''", $text);
   }
 
 ?>
