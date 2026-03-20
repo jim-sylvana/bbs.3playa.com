@@ -81,7 +81,7 @@ Mark threads read up to:
 
 Bookmarks:<ul>
 <?while ($a = get_bookmarks()) { ?>
-<li><a href="?view_thread=<?=$a['thread']?>&start=<?=$a['post']?>"><?=$a[threadname]?>:
+<li><a href="?view_thread=<?=$a['thread']?>&start=<?=$a['post']?>"><?=$a['threadname']?>:
 <?=$a['author']?> - <?=$a['time']?></a>
 <a href="?edit_prefs&unbookmark&thread=<?=$a['thread']?>&post=<?=$a['post']?>">(clear)</a></li>
 <? } ?>
