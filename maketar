@@ -1,6 +1,0 @@
-#!/bin/csh -vf
-rm -f 3playa.tgz
-mysqldump tgoesh_threeplaya -e -u tgoesh_IIIplaya -pdustbunny >! 3playa_data.sql
-tar cvzf 3playa.tgz -X tarexclude .
-
-
