@@ -585,7 +585,7 @@ db_init_get_userposts time, text, thread, thread_id, post_id
 
   function db_set_post_text($thread, $post, $text)
   {
-    $q = "UPDATE LOW_PRIORITY posts SET text='$text' WHERE thread_id=$thread AND post_id=$post";
+    $q = "UPDATE LOW_PRIORITY posts SET text='" . db_text_encode($text) . "' WHERE thread_id=$thread AND post_id=$post";
     do_query($q, __FUNCTION__);
   }
 
